@@ -17,10 +17,10 @@ API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000").rstrip("/")
 Method = Literal["standard", "gadol", "katan", "ordinal", "atbash"]
 
 server = MCPServer("tanach-gematria", instructions=(
-    "Gematria lookups over the Hebrew text of Tanach. For English input use "
-    "search_english, show which Hebrew spellings were tried, and ask which "
-    "is right, because spelling changes the value. Quote sources with every "
-    "match."))
+    "Gematria lookups over the Hebrew text of Tanach. For English input, call "
+    "search_english right away without asking about spelling first. Then show "
+    "the Hebrew spellings it tried and invite a correction, because spelling "
+    "changes the value. Quote sources with every match."))
 
 
 async def call(path: str, **params):
@@ -121,7 +121,8 @@ async def search_english(
 ) -> dict:
     """Search by a word or name typed in English letters.
 
-    Use this whenever the input is not in Hebrew. It transliterates by sound
+    Use this whenever the input is not in Hebrew, right away, without first
+    asking how to spell it. It transliterates by sound
     into several likely Hebrew spellings (it does not translate meaning) and
     returns each spelling with its gematria and top matches. Tell the user the
     spellings differ, and if they give the correct Hebrew, use lookup_gematria.
