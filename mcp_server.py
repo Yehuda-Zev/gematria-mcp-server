@@ -17,9 +17,10 @@ API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000").rstrip("/")
 Method = Literal["standard", "gadol", "katan", "ordinal", "atbash"]
 
 server = MCPServer("tanach-gematria", instructions=(
-    "Gematria lookups over the Hebrew text of Tanach. Inputs are Hebrew. If "
-    "the user writes a name in English, confirm the Hebrew spelling, because "
-    "spelling changes the value. Quote sources with every match."))
+    "Gematria lookups over the Hebrew text of Tanach. For English input use "
+    "search_english, show which Hebrew spellings were tried, and ask which "
+    "is right, because spelling changes the value. Quote sources with every "
+    "match."))
 
 
 async def call(path: str, **params):
@@ -107,6 +108,27 @@ async def find_name_verses(name: str, limit: int = 10) -> dict:
     Each word of the name gets its own list, shortest verses first.
     """
     return await call("/name-verses", name=name, limit=limit)
+
+
+@server.tool()
+async def search_english(
+    text: Annotated[str, Field(description="1 to 8 words or names written in "
+                               "English letters, e.g. Moshe Cohen")],
+    method: Method = "standard",
+    spellings: Annotated[int, Field(ge=1, le=10)] = 5,
+    matches: Annotated[int, Field(ge=1, le=20)] = 5,
+    verses_only: bool = False,
+) -> dict:
+    """Search by a word or name typed in English letters.
+
+    Use this whenever the input is not in Hebrew. It transliterates by sound
+    into several likely Hebrew spellings (it does not translate meaning) and
+    returns each spelling with its gematria and top matches. Tell the user the
+    spellings differ, and if they give the correct Hebrew, use lookup_gematria.
+    """
+    return await call("/search-english", q=text, method=method,
+                      spellings=spellings, matches=matches,
+                      verses_only=verses_only)
 
 
 # host="0.0.0.0" turns off the localhost-only Host check, which would reject

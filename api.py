@@ -10,6 +10,7 @@ from fastapi import FastAPI, HTTPException, Query
 from auth import RequireKey
 from books import NAMES, book_code
 from gematria import METHODS, gematria, letter_value, letters_only
+from translit import phrase_candidates
 
 DB = Path(os.environ.get("GEMATRIA_DB", Path(__file__).parent / "gematria.db"))
 if not DB.exists():
@@ -194,6 +195,42 @@ def name_verses(name: str = Query(max_length=100),
                         "verses": [{"text": r["text"], **source(r)}
                                    for r in rows]})
     return {"results": results}
+
+
+def attested(spellings):
+    """How often each spelling occurs in Tanach as a single word."""
+    marks = ",".join("?" * len(spellings))
+    return dict(query(f"""SELECT letters, COUNT(*) FROM entries
+        WHERE letters IN ({marks}) AND kind = 'phrase' AND word_count = 1
+        GROUP BY letters""", spellings)) if spellings else {}
+
+
+@api.get("/search-english")
+def search_english(q: str = Query(max_length=100), method: str = "standard",
+                   spellings: int = Query(5, ge=1, le=10),
+                   matches: int = Query(5, ge=1, le=20),
+                   verses_only: bool = False):
+    """Spell English words in Hebrew letters several ways and search each."""
+    check_method(method)
+    if re.search(r"[^A-Za-z\s\-'.]", q):
+        bad("use English letters only")
+    try:
+        candidates = phrase_candidates(q, attested, spellings)
+    except ValueError as e:
+        bad(str(e))
+    results = []
+    for c in candidates:
+        found = search(q=c["hebrew"], method=method, book=None, words=None,
+                       verses_only=verses_only, limit=matches, offset=0)
+        results.append({
+            "hebrew": c["hebrew"], "word_sources": c["from"],
+            "value": found["value"],
+            "appears_in_tanach": found.get("query_appears_in_tanach", 0),
+            "total_matches": found["total_matches"],
+            "matches": found["matches"]})
+    return {"english": q, "method": method,
+            "note": "Spellings are guesses by sound, most likely first.",
+            "spellings": results}
 
 
 @api.get("/books")

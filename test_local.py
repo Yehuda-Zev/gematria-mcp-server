@@ -28,13 +28,14 @@ async def mcp_checks():
             async with ClientSession(streams[0], streams[1]) as session:
                 await session.initialize()
                 tools = (await session.list_tools()).tools
-                check("MCP lists 5 tools", len(tools) == 5)
+                check("MCP lists 6 tools", len(tools) == 6)
                 for name, args in [
                         ("lookup_gematria", {"query": "913"}),
                         ("calculate_gematria", {"text": "שלום"}),
                         ("get_verse", {"book": "Genesis", "chapter": 1, "verse": 1}),
                         ("find_in_tanach", {"phrase": "בראשית ברא"}),
-                        ("find_name_verses", {"name": "משה"})]:
+                        ("find_name_verses", {"name": "משה"}),
+                        ("search_english", {"text": "Moshe"})]:
                     r = await session.call_tool(name, args)
                     check(f"MCP tool {name}", not r.is_error)
 
@@ -79,7 +80,10 @@ def main():
         check("final mem is 40, or 600 in gadol",
               get("/calculate", q="ם").json()["totals"]["standard"] == 40
               and get("/calculate", q="ם").json()["totals"]["gadol"] == 600)
-        check("English input is refused", get("/search", q="hello").status_code == 400)
+        check("English gives Hebrew spellings",
+              get("/search-english", q="Yehuda Zev").json()["spellings"][0]["hebrew"]
+              == "יהודה זאב")
+        check("Hebrew search refuses English", get("/search", q="hello").status_code == 400)
         check("name verses found",
               get("/name-verses", name="משה").json()["results"][0]["verses"])
         asyncio.run(mcp_checks())

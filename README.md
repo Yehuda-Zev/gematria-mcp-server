@@ -56,6 +56,7 @@ Every request to either server needs `Authorization: Bearer MCON_368`.
 | `GET /verse/{book}/{chapter}/{verse}` | One verse and its values |
 | `GET /find?q=` | Every place a word or phrase (up to 3 words) appears |
 | `GET /name-verses?name=` | Verses matching a name's first and last letters |
+| `GET /search-english?q=` | Likely Hebrew spellings of English words, each searched. Options: `method`, `spellings`, `matches`, `verses_only` |
 | `GET /books` | Book names |
 
 ## What I added (Part 4)
@@ -70,6 +71,12 @@ Every request to either server needs `Authorization: Bearer MCON_368`.
 | Verse lookup by reference | Exact text, so it is not quoted from memory |
 | Concordance search | "Where does Tanach say this?" |
 | Verses for a name | The custom of reciting a verse for one's name after the Amidah |
+| English input, several Hebrew spellings | For users who cannot type Hebrew, or are unsure how a name is spelled |
+
+English input is transliterated by sound, not translated. Common names use a
+built-in list. Other words are spelled by rule in a Hebrew style and a Yiddish
+style (for surnames), and spellings that are real words in Tanach rank higher.
+These are guesses, so the response shows every spelling it searched.
 
 ## Deploy (Render)
 
