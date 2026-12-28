@@ -45,7 +45,7 @@ response says how often it appears in `query_appears_in_tanach`.
 To run the servers by hand: `uvicorn api:app` and, in a second terminal,
 `uvicorn mcp_server:app --port 8001`.
 
-Every request to either server needs `Authorization: Bearer MCON_368`.
+Every request to either server needs `Authorization: Bearer <your-api-key>`.
 
 ## API
 
@@ -87,4 +87,4 @@ These are guesses, so the response shows every spelling it searched.
    deploy, because Render may add a suffix to the name.
 4. In Claude, add a custom connector with the URL
    `https://<mcp service address>/mcp`, sign-in by API key / request header:
-   name `Authorization`, value `Bearer MCON_368`.
+   name `Authorization`, value `Bearer <your-api-key>`.
